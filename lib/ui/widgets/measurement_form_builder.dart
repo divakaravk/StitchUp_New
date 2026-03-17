@@ -4,6 +4,12 @@ import '../../domain/config/measurement_config.dart';
 import '../../domain/models/measurement_field.dart';
 import '../../domain/models/measurement.dart';
 
+double _cmToInch(double cm) => cm * 0.3937007874;
+double _inchToCm(double in_) => in_ / 0.3937007874;
+/// One decimal place for inch display (e.g. 9.6, 10.0).
+String _formatInchDisplay(double? cm) =>
+    cm == null ? '' : ((_cmToInch(cm) * 10).round() / 10).toStringAsFixed(1);
+
 class MeasurementFormBuilder extends StatefulWidget {
   final MeasurementType measurementType;
   final Map<String, double?>? initialValues;
@@ -42,7 +48,7 @@ class _MeasurementFormBuilderState extends State<MeasurementFormBuilder> {
       _controllers.putIfAbsent(
         field.key,
         () => TextEditingController(
-          text: _formatNumber(_values[field.key]),
+          text: _formatInchDisplay(_values[field.key]),
         ),
       );
       // Initialize focus nodes
@@ -68,7 +74,7 @@ class _MeasurementFormBuilderState extends State<MeasurementFormBuilder> {
           entry.key,
           () => TextEditingController(),
         );
-        final formatted = _formatNumber(entry.value);
+        final formatted = _formatInchDisplay(entry.value);
         if (controller.text != formatted) {
           controller.text = formatted;
           // Move cursor to end
@@ -102,8 +108,8 @@ class _MeasurementFormBuilderState extends State<MeasurementFormBuilder> {
       // Update fields
       _fields = MeasurementConfig.getFieldsForType(widget.measurementType);
       // Keep only values that are relevant to the new type
-      final newValues = <String, double?>{};
-      final newFieldKeys = _fields.map((f) => f.key).toSet();
+        final newValues = <String, double?>{};
+        final newFieldKeys = _fields.map((f) => f.key).toSet();
       
       // Preserve values from initialValues if available
       if (widget.initialValues != null) {
@@ -124,11 +130,11 @@ class _MeasurementFormBuilderState extends State<MeasurementFormBuilder> {
       // Initialize empty values for new fields
       for (var field in _fields) {
         newValues.putIfAbsent(field.key, () => null);
-        // Create new controllers with formatted text
+        // Create new controllers with formatted text (display in inches)
         _controllers.putIfAbsent(
           field.key,
           () => TextEditingController(
-            text: _formatNumber(newValues[field.key]),
+            text: _formatInchDisplay(newValues[field.key]),
           ),
         );
         // Create new focus nodes
@@ -275,17 +281,6 @@ class _MeasurementFormBuilderState extends State<MeasurementFormBuilder> {
     }
   }
 
-  // Helper to format number: show "2" instead of "2.0", but "2.75" as "2.75"
-  String _formatNumber(double? value) {
-    if (value == null) return '';
-    // Check if it's a whole number
-    if (value == value.roundToDouble()) {
-      return value.toInt().toString();
-    }
-    // For decimals, remove trailing zeros
-    return value.toString().replaceAll(RegExp(r'\.?0+$'), '');
-  }
-
   Widget _buildField(
     MeasurementField field,
     ThemeData theme,
@@ -309,53 +304,53 @@ class _MeasurementFormBuilderState extends State<MeasurementFormBuilder> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: TextFormField(
-        key: ValueKey('${field.key}_${widget.measurementType}'),
-        controller: controller,
-        focusNode: focusNode,
-        textInputAction: isLast ? TextInputAction.done : TextInputAction.next,
-        decoration: InputDecoration(
-          labelText: field.label,
-          hintText: 'Enter ${field.label.toLowerCase()}',
-          suffixText: 'cm',
-          filled: true,
-          fillColor: colorScheme.surfaceContainerHighest,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: colorScheme.outlineVariant,
+            key: ValueKey('${field.key}_${widget.measurementType}'),
+            controller: controller,
+            focusNode: focusNode,
+            textInputAction: isLast ? TextInputAction.done : TextInputAction.next,
+            decoration: InputDecoration(
+              labelText: field.label,
+              hintText: 'Enter ${field.label.toLowerCase()}',
+              suffixText: 'in',
+              filled: true,
+              fillColor: colorScheme.surfaceContainerLow,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color: colorScheme.outlineVariant,
+                ),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color: colorScheme.outlineVariant,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color: colorScheme.primary,
+                  width: 2,
+                ),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color: colorScheme.error,
+                ),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color: colorScheme.error,
+                  width: 2,
+                ),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 16,
+              ),
             ),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: colorScheme.outlineVariant,
-            ),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: colorScheme.primary,
-              width: 2,
-            ),
-          ),
-          errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: colorScheme.error,
-            ),
-          ),
-          focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: colorScheme.error,
-              width: 2,
-            ),
-          ),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 16,
-          ),
-        ),
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [
           // Allow decimal numbers like 0.75, 2.75, etc.
@@ -368,19 +363,19 @@ class _MeasurementFormBuilderState extends State<MeasurementFormBuilder> {
             widget.onChanged(_values);
             return;
           }
-          // Allow decimal values like 0.75, 2.75, etc.
-          final doubleValue = double.tryParse(value);
-          if (doubleValue != null && doubleValue >= 0) {
-            _values[field.key] = doubleValue;
+          // User enters inches; convert to cm for storage
+          final inchValue = double.tryParse(value);
+          if (inchValue != null && inchValue >= 0) {
+            _values[field.key] = _inchToCm(inchValue);
             widget.onChanged(_values);
           }
           // If invalid, don't update the value but allow typing to continue
         },
         onEditingComplete: () {
-          // Format the number when user finishes editing (e.g., "2" stays "2", not "2.0")
+          // Format the number when user finishes editing (display in inches)
           final value = _values[field.key];
           if (value != null) {
-            final formatted = _formatNumber(value);
+            final formatted = _formatInchDisplay(value);
             if (controller.text != formatted) {
               controller.text = formatted;
               controller.selection = TextSelection.collapsed(
@@ -394,10 +389,10 @@ class _MeasurementFormBuilderState extends State<MeasurementFormBuilder> {
           }
         },
         onFieldSubmitted: (value) {
-          // Format the number
+          // Format the number (display in inches)
           final numValue = _values[field.key];
           if (numValue != null) {
-            final formatted = _formatNumber(numValue);
+            final formatted = _formatInchDisplay(numValue);
             if (controller.text != formatted) {
               controller.text = formatted;
               controller.selection = TextSelection.collapsed(

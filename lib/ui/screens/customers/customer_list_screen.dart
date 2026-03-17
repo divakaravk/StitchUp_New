@@ -42,7 +42,7 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
     
     return NetworkAwareWidget(
       child: Scaffold(
-        backgroundColor: colorScheme.surfaceContainerHighest,
+        backgroundColor: colorScheme.surface,
         body: NestedScrollView(
           headerSliverBuilder: (context, innerBoxIsScrolled) {
             return [
@@ -124,289 +124,155 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
   }
 }
 
-class _CustomerCard extends StatefulWidget {
+class _CustomerCard extends StatelessWidget {
   final Customer customer;
-  final int index;
   final VoidCallback onTap;
   final VoidCallback onDoubleTap;
   final VoidCallback onSwipe;
 
   const _CustomerCard({
     required this.customer,
-    required this.index,
     required this.onTap,
     required this.onDoubleTap,
     required this.onSwipe,
   });
 
-  @override
-  State<_CustomerCard> createState() => _CustomerCardState();
-}
-
-class _CustomerCardState extends State<_CustomerCard> 
-    with SingleTickerProviderStateMixin {
-  late AnimationController _animationController;
-  late Animation<Offset> _slideAnimation;
-  late Animation<double> _fadeAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _animationController = AnimationController(
-      duration: Duration(milliseconds: 600 + (widget.index * 100)),
-      vsync: this,
-    );
-    
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(-1.0, 0.0),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeOutCubic,
-    ));
-    
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeIn,
-    ));
-    
-    _animationController.forward();
-  }
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
+  static String _formatDate(DateTime date) {
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+    return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final initials = widget.customer.name
+    final initials = customer.name
         .split(' ')
         .take(2)
         .map((word) => word.isNotEmpty ? word[0].toUpperCase() : '')
         .join();
 
-    return SlideTransition(
-      position: _slideAnimation,
-      child: FadeTransition(
-        opacity: _fadeAnimation,
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 8),
-          child: Slidable(
-            endActionPane: ActionPane(
-              motion: const StretchMotion(),
-              extentRatio: 0.25,
-              children: [
-                SlidableAction(
-                  onPressed: (_) => widget.onSwipe(),
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
-                  icon: Icons.add_shopping_cart_rounded,
-                  label: 'New Order',
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ],
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Slidable(
+        endActionPane: ActionPane(
+          motion: const StretchMotion(),
+          extentRatio: 0.25,
+          children: [
+            SlidableAction(
+              onPressed: (_) => onSwipe(),
+              backgroundColor: colorScheme.primary,
+              foregroundColor: colorScheme.onPrimary,
+              icon: Icons.add_shopping_cart_rounded,
+              label: 'New Order',
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: Material(
-              color: Colors.transparent,
+          ],
+        ),
+        child: Stack(
+          children: [
+            Material(
+              color: colorScheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(12),
               child: InkWell(
-                onTap: widget.onTap,
-                onDoubleTap: widget.onDoubleTap,
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        colorScheme.surface,
-                        colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border(
-                      left: BorderSide(
-                        width: 5,
-                        color: Colors.transparent,
-                      ),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: colorScheme.primary.withValues(alpha: 0.1),
-                        blurRadius: 15,
-                        offset: const Offset(0, 4),
-                        spreadRadius: 0,
-                      ),
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.05),
-                        blurRadius: 10,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Stack(
+                onTap: onTap,
+                onDoubleTap: onDoubleTap,
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  child: Row(
                     children: [
-                      // Gradient left border
-                      Positioned(
-                        left: 0,
-                        top: 0,
-                        bottom: 0,
-                        child: Container(
-                          width: 4,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                colorScheme.primary,
-                                colorScheme.tertiary,
-                              ],
-                            ),
-                            borderRadius: const BorderRadius.only(
-                              topLeft: Radius.circular(16),
-                              bottomLeft: Radius.circular(16),
-                            ),
-                          ),
+                      Container(
+                        width: 42,
+                        height: 42,
+                    decoration: BoxDecoration(
+                      color: colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Center(
+                      child: Text(
+                        initials,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: colorScheme.onPrimaryContainer,
                         ),
                       ),
-                      // Card content
-                      Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Row(
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          customer.name,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: colorScheme.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Row(
                           children: [
-                            // Avatar with gradient
-                            Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [
-                                    colorScheme.primary,
-                                    colorScheme.tertiary,
-                                  ],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ),
-                                borderRadius: BorderRadius.circular(12),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: colorScheme.primary.withValues(alpha: 0.3),
-                                    blurRadius: 6,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: Center(
-                                child: Text(
-                                  initials,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                    letterSpacing: 0.5,
-                                  ),
-                                ),
-                              ),
+                            Icon(
+                              Icons.phone_outlined,
+                              size: 14,
+                              color: colorScheme.onSurfaceVariant,
                             ),
-                            const SizedBox(width: 12),
-                            // Customer Info
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    widget.customer.name,
-                                    style: theme.textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                      color: colorScheme.onSurface,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.phone_rounded,
-                                        size: 12,
-                                        color: colorScheme.primary,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        widget.customer.phone,
-                                        style: theme.textTheme.bodySmall?.copyWith(
-                                          color: colorScheme.onSurfaceVariant,
-                                          fontWeight: FontWeight.w400,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  if (widget.customer.joinedDate != null) ...[
-                                    const SizedBox(height: 3),
-                                    Row(
-                                      children: [
-                                        Icon(
-                                          Icons.calendar_today,
-                                          size: 10,
-                                          color: colorScheme.tertiary,
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          _formatDate(widget.customer.joinedDate!),
-                                          style: theme.textTheme.bodySmall?.copyWith(
-                                            color: colorScheme.onSurfaceVariant,
-                                            fontSize: 10,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                            // Action indicator
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [
-                                    colorScheme.primaryContainer.withValues(alpha: 0.3),
-                                    colorScheme.tertiaryContainer.withValues(alpha: 0.3),
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Icon(
-                                Icons.arrow_forward_ios_rounded,
-                                color: colorScheme.primary,
-                                size: 14,
+                            const SizedBox(width: 4),
+                            Text(
+                              customer.phone,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
                         ),
-                      ),
-                    ],
+                        if (customer.joinedDate != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            _formatDate(customer.joinedDate!),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.outline,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: colorScheme.outline,
+                    size: 22,
+                  ),
+                ],
+              ),
+            ),
+          ),
+            ),
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              child: Container(
+                width: 4,
+                decoration: BoxDecoration(
+                  color: colorScheme.primary,
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(12),
+                    bottomLeft: Radius.circular(12),
                   ),
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
-  }
-
-  String _formatDate(DateTime date) {
-    final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-    ];
-    return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }
 }
 
@@ -426,96 +292,214 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              padding: const EdgeInsets.all(32),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    colorScheme.primaryContainer.withValues(alpha: 0.3),
-                    colorScheme.tertiaryContainer.withValues(alpha: 0.3),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: colorScheme.primary.withValues(alpha: 0.2),
-                    blurRadius: 20,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: Icon(
-                Icons.people_outline_rounded,
-                size: 72,
-                color: colorScheme.primary,
-              ),
+            Icon(
+              Icons.people_outline_rounded,
+              size: 64,
+              color: colorScheme.outline,
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
             Text(
               'No Customers Yet',
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w600,
                 color: colorScheme.onSurface,
-                letterSpacing: 0.5,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             Text(
-              'Start by adding your first customer\nto manage orders and payments',
+              'Add your first customer to manage orders and payments.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w500,
-                height: 1.5,
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 40),
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    colorScheme.primary,
-                    colorScheme.tertiary,
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: colorScheme.primary.withValues(alpha: 0.4),
-                    blurRadius: 12,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: ElevatedButton.icon(
-                onPressed: onAddCustomer,
-                icon: const Icon(Icons.person_add_rounded, color: Colors.white),
-                label: Text(
-                  'Add First Customer',
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 32,
-                    vertical: 18,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-              ),
+            const SizedBox(height: 28),
+            FilledButton.icon(
+              onPressed: onAddCustomer,
+              icon: const Icon(Icons.person_add_rounded, size: 20),
+              label: const Text('Add Customer'),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Shimmer placeholder box that matches the customer list layout.
+class _ShimmerBox extends StatelessWidget {
+  const _ShimmerBox({
+    required this.width,
+    required this.height,
+    this.borderRadius,
+    required this.animationValue,
+    required this.baseColor,
+    required this.highlightColor,
+  });
+
+  final double width;
+  final double height;
+  final BorderRadius? borderRadius;
+  final double animationValue;
+  final Color baseColor;
+  final Color highlightColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = animationValue.clamp(0.0, 1.0);
+    const bandWidth = 0.35;
+    final s1 = (t - bandWidth).clamp(0.0, 1.0);
+    final s2 = (t + bandWidth).clamp(0.0, 1.0);
+    // Stops must be ascending: 0 <= s1 <= t <= s2 <= 1
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        borderRadius: borderRadius ?? BorderRadius.circular(4),
+        gradient: LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [baseColor, baseColor, highlightColor, baseColor, baseColor],
+          stops: [0.0, s1, t, s2, 1.0],
+        ),
+      ),
+    );
+  }
+}
+
+class _CustomerCardSkeleton extends StatelessWidget {
+  const _CustomerCardSkeleton({
+    required this.animationValue,
+    required this.baseColor,
+    required this.shimmerBase,
+    required this.highlightColor,
+  });
+
+  final double animationValue;
+  final Color baseColor;
+  final Color shimmerBase;
+  final Color highlightColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: baseColor,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          _ShimmerBox(
+            width: 42,
+            height: 42,
+            borderRadius: BorderRadius.circular(10),
+            animationValue: animationValue,
+            baseColor: shimmerBase,
+            highlightColor: highlightColor,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _ShimmerBox(
+                  width: double.infinity,
+                  height: 14,
+                  borderRadius: BorderRadius.circular(4),
+                  animationValue: animationValue,
+                  baseColor: shimmerBase,
+                  highlightColor: highlightColor,
+                ),
+                const SizedBox(height: 8),
+                _ShimmerBox(
+                  width: 120,
+                  height: 12,
+                  borderRadius: BorderRadius.circular(4),
+                  animationValue: animationValue,
+                  baseColor: shimmerBase,
+                  highlightColor: highlightColor,
+                ),
+                const SizedBox(height: 6),
+                _ShimmerBox(
+                  width: 80,
+                  height: 10,
+                  borderRadius: BorderRadius.circular(4),
+                  animationValue: animationValue,
+                  baseColor: shimmerBase,
+                  highlightColor: highlightColor,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CustomerListSkeleton extends StatefulWidget {
+  const _CustomerListSkeleton();
+
+  @override
+  State<_CustomerListSkeleton> createState() => _CustomerListSkeletonState();
+}
+
+class _CustomerListSkeletonState extends State<_CustomerListSkeleton>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat();
+    _animation = Tween<double>(begin: 0, end: 1).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final cardColor = colorScheme.surfaceContainerLow;
+    final shimmerBase = colorScheme.surfaceContainer;
+    final shimmerHighlight = colorScheme.surfaceContainerHighest;
+
+    return Column(
+      children: [
+        const SizedBox(height: 24),
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+            itemCount: 8,
+            physics: const NeverScrollableScrollPhysics(),
+            itemBuilder: (context, index) {
+              return AnimatedBuilder(
+                animation: _animation,
+                builder: (context, _) {
+                  return _CustomerCardSkeleton(
+                    animationValue: _animation.value,
+                    baseColor: cardColor,
+                    shimmerBase: shimmerBase,
+                    highlightColor: shimmerHighlight,
+                  );
+                },
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
@@ -533,89 +517,161 @@ class _CustomerAppBar extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return SliverAppBar(
-      expandedHeight: 120,
+      expandedHeight: 140,
       floating: false,
       pinned: true,
       elevation: 0,
-      backgroundColor: Colors.transparent,
-      flexibleSpace: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              colorScheme.primary,
-              colorScheme.primary.withValues(alpha: 0.8),
-              colorScheme.tertiary,
-            ],
-          ),
-          borderRadius: const BorderRadius.only(
-            bottomLeft: Radius.circular(30),
-            bottomRight: Radius.circular(30),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: colorScheme.primary.withValues(alpha: 0.3),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
-        child: FlexibleSpaceBar(
-          titlePadding: const EdgeInsets.only(left: 20, bottom: 16),
-          title: Row(
+      backgroundColor: colorScheme.surface,
+      surfaceTintColor: Colors.transparent,
+      flexibleSpace: LayoutBuilder(
+        builder: (context, constraints) {
+          final top = MediaQuery.paddingOf(context).top;
+          final collapsed = constraints.biggest.height <= (kToolbarHeight + top);
+          return Stack(
             children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.3),
-                    width: 1.5,
+              // Background with soft primary tint and bottom curve
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        colorScheme.primaryContainer.withValues(alpha: 0.45),
+                        colorScheme.primaryContainer.withValues(alpha: 0.15),
+                        colorScheme.surface,
+                      ],
+                      stops: const [0.0, 0.5, 1.0],
+                    ),
                   ),
                 ),
-                child: const Icon(
-                  Icons.people_rounded,
-                  color: Colors.white,
-                  size: 20,
+              ),
+              // Bottom curved edge
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: CustomPaint(
+                  size: const Size(double.infinity, 24),
+                  painter: _AppBarCurvePainter(color: colorScheme.surface),
                 ),
               ),
-              const SizedBox(width: 12),
-              Text(
-                'Customers',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.5,
+              // Content
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 12, 20),
+                  child: Row(
+                    children: [
+                      // Title block
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: colorScheme.surface.withValues(alpha: 0.85),
+                                borderRadius: BorderRadius.circular(14),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: colorScheme.shadow.withValues(alpha: 0.06),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Icon(
+                                Icons.people_rounded,
+                                size: 26,
+                                color: colorScheme.primary,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Customers',
+                                  style: theme.textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: colorScheme.onSurface,
+                                    letterSpacing: -0.3,
+                                  ),
+                                ),
+                                if (!collapsed) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Manage your contacts',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Add button
+                   /*    Material(
+                        color: colorScheme.primary,
+                        borderRadius: BorderRadius.circular(12),
+                        child: InkWell(
+                          onTap: onAddPressed,
+                          borderRadius: BorderRadius.circular(12),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.add_rounded, size: 20, color: colorScheme.onPrimary),
+                                const SizedBox(width: 6),
+                                Text(
+                                  'Add',
+                                  style: theme.textTheme.labelLarge?.copyWith(
+                                    color: colorScheme.onPrimary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                   */  ],
+                  ),
                 ),
               ),
             ],
-          ),
-        ),
+          );
+        },
       ),
-      actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: IconButton(
-            icon: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(Icons.add_rounded, color: Colors.white),
-            ),
-            onPressed: onAddPressed,
-            tooltip: 'Add Customer',
-          ),
-        ),
-      ],
     );
   }
 }
 
-class _CustomerListBody extends ConsumerWidget {
+/// Paints a smooth curve at the bottom of the app bar.
+class _AppBarCurvePainter extends CustomPainter {
+  _AppBarCurvePainter({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, size.height)
+      ..quadraticBezierTo(size.width * 0.5, 0, size.width, size.height)
+      ..lineTo(size.width, size.height + 20)
+      ..lineTo(0, size.height + 20)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _CustomerListBody extends ConsumerStatefulWidget {
   final TextEditingController searchController;
   final String searchQuery;
   final ValueChanged<String> onSearchChanged;
@@ -639,63 +695,108 @@ class _CustomerListBody extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final customersAsync = ref.watch(customerListNotifierProvider);
+  ConsumerState<_CustomerListBody> createState() => _CustomerListBodyState();
+}
 
-    return customersAsync.when(
-      data: (customers) {
-        if (customers.isEmpty) {
-          return _EmptyState(onAddCustomer: onAddCustomer);
-        }
+class _CustomerListBodyState extends ConsumerState<_CustomerListBody> {
+  final ScrollController _scrollController = ScrollController();
+  static const double _loadMoreThreshold = 200;
 
-        final filteredCustomers = filterCustomers(customers);
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
 
-        return Column(
-          children: [
-            _SearchBar(
-              controller: searchController,
-              searchQuery: searchQuery,
-              onChanged: onSearchChanged,
-              onClear: onSearchCleared,
-            ),
-            Expanded(
-              child: filteredCustomers.isEmpty
-                  ? const _NoSearchResults()
-                  : RefreshIndicator(
-                      onRefresh: () async {
-                        ref.invalidate(customerListNotifierProvider);
-                      },
-                      child: ListView.builder(
-                        itemCount: filteredCustomers.length,
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
-                        itemBuilder: (context, index) {
-                          final customer = filteredCustomers[index];
-                          return _CustomerCard(
-                            customer: customer,
-                            index: index,
-                            onTap: () => onCustomerTap(customer),
-                            onDoubleTap: () => onCustomerDoubleTap(customer),
-                            onSwipe: () => onCustomerSwipe(customer),
-                          );
-                        },
-                      ),
-                    ),
-            ),
-          ],
-        );
-      },
-      loading: () => const NetworkLoadingWidget(message: 'Loading customers...'),
-      error: (error, stack) {
-        final isOffline = error is NetworkException && error.isOffline;
-        
-        return NetworkErrorWidget(
-          message: error is NetworkException 
-              ? error.userMessage 
-              : 'Failed to load customers. Please try again.',
-          onRetry: () => ref.invalidate(customerListNotifierProvider),
-          isOffline: isOffline,
-        );
-      },
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    final controller = _scrollController;
+    if (!controller.hasClients) return;
+    final maxScroll = controller.position.maxScrollExtent;
+    final currentScroll = controller.offset;
+    if (maxScroll - currentScroll <= _loadMoreThreshold) {
+      ref.read(customerListNotifierProvider.notifier).loadMore();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(customerListNotifierProvider);
+
+    if (state.isLoading && state.items.isEmpty) {
+      return const _CustomerListSkeleton();
+    }
+
+    if (state.error != null && state.items.isEmpty) {
+      final error = state.error!;
+      final isOffline = error is NetworkException && error.isOffline;
+      return NetworkErrorWidget(
+        message: error is NetworkException
+            ? error.userMessage
+            : 'Failed to load customers. Please try again.',
+        onRetry: () => ref.read(customerListNotifierProvider.notifier).loadCustomers(),
+        isOffline: isOffline,
+      );
+    }
+
+    if (state.items.isEmpty) {
+      return _EmptyState(onAddCustomer: widget.onAddCustomer);
+    }
+
+    final filteredCustomers = widget.filterCustomers(state.items);
+
+    return Column(
+      children: [
+        _SearchBar(
+          controller: widget.searchController,
+          searchQuery: widget.searchQuery,
+          onChanged: widget.onSearchChanged,
+          onClear: widget.onSearchCleared,
+        ),
+        Expanded(
+          child: filteredCustomers.isEmpty
+              ? const _NoSearchResults()
+              : RefreshIndicator(
+                  onRefresh: () async {
+                    ref.read(customerListNotifierProvider.notifier).loadCustomers();
+                  },
+                  child: ListView.builder(
+                    controller: _scrollController,
+                    itemCount: filteredCustomers.length + (state.hasMore || state.isLoadingMore ? 1 : 0),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                    itemBuilder: (context, index) {
+                      if (index >= filteredCustomers.length) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          child: Center(
+                            child: state.isLoadingMore
+                                ? const SizedBox(
+                                    width: 28,
+                                    height: 28,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        );
+                      }
+                      final customer = filteredCustomers[index];
+                      return _CustomerCard(
+                        customer: customer,
+                        onTap: () => widget.onCustomerTap(customer),
+                        onDoubleTap: () => widget.onCustomerDoubleTap(customer),
+                        onSwipe: () => widget.onCustomerSwipe(customer),
+                      );
+                    },
+                  ),
+                ),
+        ),
+      ],
     );
   }
 }
@@ -719,49 +820,29 @@ class _SearchBar extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      child: Container(
-        height: 45,
-        decoration: BoxDecoration(
-          color: colorScheme.surface,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: colorScheme.outline.withValues(alpha: 0.2),
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 10),
+      child: TextField(
+        controller: controller,
+        style: theme.textTheme.bodyMedium,
+        decoration: InputDecoration(
+          hintText: 'Search by name or phone',
+          filled: true,
+          fillColor: colorScheme.surfaceContainerLow,
+          prefixIcon: Icon(Icons.search_rounded, size: 22, color: colorScheme.onSurfaceVariant),
+          suffixIcon: searchQuery.isNotEmpty
+              ? IconButton(
+                  icon: Icon(Icons.clear_rounded, size: 20, color: colorScheme.onSurfaceVariant),
+                  onPressed: onClear,
+                )
+              : null,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none,
           ),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          constraints: const BoxConstraints(minHeight: 52),
         ),
-        child: TextField(
-          controller: controller,
-          style: theme.textTheme.bodyMedium,
-          decoration: InputDecoration(
-            hintText: 'Search...',
-            hintStyle: theme.textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
-            ),
-            prefixIcon: Icon(
-              Icons.search,
-              size: 20,
-              color: colorScheme.onSurfaceVariant,
-            ),
-            suffixIcon: searchQuery.isNotEmpty
-                ? IconButton(
-                    icon: Icon(
-                      Icons.clear,
-                      size: 18,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    onPressed: onClear,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  )
-                : null,
-            border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 8,
-              vertical: 12,
-            ),
-          ),
-          onChanged: onChanged,
-        ),
+        onChanged: onChanged,
       ),
     );
   }
@@ -779,15 +860,11 @@ class _NoSearchResults extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.search_off,
-            size: 64,
-            color: colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(height: 16),
+          Icon(Icons.search_off_rounded, size: 48, color: colorScheme.outline),
+          const SizedBox(height: 12),
           Text(
             'No customers found',
-            style: theme.textTheme.titleMedium,
+            style: theme.textTheme.bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -805,37 +882,12 @@ class _AddCustomerFAB extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            colorScheme.primary,
-            colorScheme.tertiary,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: colorScheme.primary.withValues(alpha: 0.4),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: FloatingActionButton.extended(
-        onPressed: onPressed,
-        icon: const Icon(Icons.person_add_rounded, color: Colors.white),
-        label: Text(
-          'Add Customer',
-          style: theme.textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.5,
-            color: Colors.white,
-          ),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
+    return FloatingActionButton.extended(
+      onPressed: onPressed,
+      icon: const Icon(Icons.person_add_rounded),
+      label: const Text('Add Customer'),
+      backgroundColor: colorScheme.primaryContainer,
+      foregroundColor: colorScheme.onPrimaryContainer,
     );
   }
 }

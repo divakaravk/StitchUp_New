@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/providers/measurement_providers.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../domain/models/measurement.dart';
+
+double _cmToInch(double cm) => cm * 0.3937007874;
+String _inchDisplay(double? cm) =>
+    cm == null ? '' : ((_cmToInch(cm) * 10).round() / 10).toStringAsFixed(1);
 
 class ViewMeasurementScreen extends ConsumerStatefulWidget {
   final String customerId;
@@ -57,19 +62,25 @@ class _ViewMeasurementScreenState
         ref.watch(customerMeasurementSummariesProvider(widget.customerId));
 
     return Scaffold(
-      backgroundColor: colorScheme.surfaceContainerHighest,
+      backgroundColor: colorScheme.surface,
       appBar: AppBar(
         elevation: 0,
+        backgroundColor: colorScheme.surface,
+        surfaceTintColor: colorScheme.surfaceTint,
         title: Text(
           'Measurements',
-          style: TextStyle(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w600,
-            letterSpacing: 0.5,
+            fontSize: 18,
+            color: colorScheme.onSurface,
           ),
         ),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            bottom: Radius.circular(30),
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.vertical(
+            bottom: Radius.circular(20),
+          ),
+          side: BorderSide(
+            color: colorScheme.outlineVariant.withValues(alpha: 0.5),
           ),
         ),
       ),
@@ -83,7 +94,7 @@ class _ViewMeasurementScreenState
                   Container(
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer.withOpacity(0.3),
+                      color: colorScheme.primaryContainer.withValues(alpha: 0.4),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -135,32 +146,25 @@ class _ViewMeasurementScreenState
               Container(
                 margin: const EdgeInsets.fromLTRB(12, 16, 12, 8),
                 decoration: BoxDecoration(
-                  color: colorScheme.surface,
-                  borderRadius: BorderRadius.circular(16),
+                  color: colorScheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: colorScheme.outlineVariant,
-                    width: 1,
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.5),
                   ),
                 ),
                 child: TabBar(
                   controller: _tabController,
                   indicator: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    gradient: LinearGradient(
-                      colors: [
-                        colorScheme.primary,
-                        colorScheme.primary.withOpacity(0.8),
-                      ],
-                    ),
+                    color: colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  labelColor: Colors.white,
+                  labelColor: colorScheme.onPrimaryContainer,
                   unselectedLabelColor: colorScheme.onSurfaceVariant,
-                  labelStyle: TextStyle(
-                    fontWeight: FontWeight.bold,
+                  labelStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w600,
                     fontSize: 13,
-                    letterSpacing: 0.5,
                   ),
-                  unselectedLabelStyle: TextStyle(
+                  unselectedLabelStyle: GoogleFonts.poppins(
                     fontWeight: FontWeight.w500,
                     fontSize: 13,
                   ),
@@ -190,10 +194,10 @@ class _ViewMeasurementScreenState
                   margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: colorScheme.surface,
-                    borderRadius: BorderRadius.circular(14),
+                    color: colorScheme.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: colorScheme.outlineVariant,
+                      color: colorScheme.outlineVariant.withValues(alpha: 0.5),
                     ),
                   ),
                   child: Column(
@@ -265,7 +269,7 @@ class _ViewMeasurementScreenState
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: colorScheme.errorContainer.withOpacity(0.3),
+                  color: colorScheme.errorContainer.withValues(alpha: 0.4),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -446,10 +450,10 @@ class _MeasurementTypeSection extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
-        color: colorScheme.errorContainer.withOpacity(0.1),
+        color: colorScheme.errorContainer.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: colorScheme.error.withOpacity(0.3),
+          color: colorScheme.error.withValues(alpha: 0.4),
         ),
       ),
       child: Column(
@@ -496,9 +500,9 @@ class _MeasurementTypeSection extends ConsumerWidget {
 
     return Column(
       children: [
-        _buildCategoryCard('Top Measurements', topFields, theme, colorScheme, Colors.purple),
+        _buildCategoryCard('Top Measurements', topFields, theme, colorScheme, colorScheme.primary),
         const SizedBox(height: 12),
-        _buildCategoryCard('Pant Measurements', pantFields, theme, colorScheme, Colors.indigo),
+        _buildCategoryCard('Pant Measurements', pantFields, theme, colorScheme, colorScheme.primaryContainer),
       ],
     );
   }
@@ -519,7 +523,7 @@ class _MeasurementTypeSection extends ConsumerWidget {
       {'label': 'Front Length', 'value': blouse.frontLength, 'icon': Icons.height_rounded},
     ];
 
-    return _buildCategoryCard('Blouse Measurements', fields, theme, colorScheme, Colors.pink);
+    return _buildCategoryCard('Blouse Measurements', fields, theme, colorScheme, colorScheme.tertiary);
   }
 
   Widget _buildMaxiFields(maxi, ThemeData theme, ColorScheme colorScheme) {
@@ -539,7 +543,7 @@ class _MeasurementTypeSection extends ConsumerWidget {
       {'label': 'Shoulder', 'value': maxi.shoulder, 'icon': Icons.straighten_rounded},
     ];
 
-    return _buildCategoryCard('Maxi Measurements', fields, theme, colorScheme, Colors.teal);
+    return _buildCategoryCard('Maxi Measurements', fields, theme, colorScheme, colorScheme.secondary);
   }
 
   Widget _buildCategoryCard(
@@ -551,34 +555,21 @@ class _MeasurementTypeSection extends ConsumerWidget {
   ) {
     return Container(
       decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(20),
+        color: colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: accentColor.withOpacity(0.2),
-          width: 1.5,
+          color: colorScheme.outlineVariant.withValues(alpha: 0.5),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: accentColor.withOpacity(0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  accentColor.withOpacity(0.15),
-                  accentColor.withOpacity(0.05),
-                ],
-              ),
+              color: accentColor.withValues(alpha: 0.12),
               borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(20),
+                top: Radius.circular(16),
               ),
             ),
             child: Row(
@@ -586,41 +577,42 @@ class _MeasurementTypeSection extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: accentColor,
+                    color: accentColor.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
                     Icons.straighten_rounded,
-                    color: Colors.white,
+                    color: accentColor,
                     size: 20,
                   ),
                 ),
                 const SizedBox(width: 12),
                 Text(
                   title,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: accentColor,
-                    letterSpacing: 0.5,
+                  style: GoogleFonts.poppins(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ],
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(14),
             child: Column(
               children: fields.map((field) {
                 final value = field['value'] as double?;
                 final icon = field['icon'] as IconData;
+                final inchStr = value != null ? _inchDisplay(value) : null;
                 return Container(
                   margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(12),
+                    color: colorScheme.surface,
+                    borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: colorScheme.outlineVariant.withOpacity(0.5),
+                      color: colorScheme.outlineVariant.withValues(alpha: 0.4),
                     ),
                   ),
                   child: Row(
@@ -628,7 +620,7 @@ class _MeasurementTypeSection extends ConsumerWidget {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: accentColor.withOpacity(0.1),
+                          color: accentColor.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Icon(
@@ -641,35 +633,19 @@ class _MeasurementTypeSection extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           field['label'] as String,
-                          style: theme.textTheme.bodyMedium?.copyWith(
+                          style: GoogleFonts.poppins(
+                            fontSize: 13,
                             fontWeight: FontWeight.w500,
-                            letterSpacing: 0.3,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: value != null
-                                ? [
-                                    accentColor.withOpacity(0.2),
-                                    accentColor.withOpacity(0.1),
-                                  ]
-                                : [
-                                    colorScheme.surfaceContainerHighest,
-                                    colorScheme.surfaceContainerHighest,
-                                  ],
-                          ),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          value != null ? '${value.toStringAsFixed(1)} cm' : 'Not set',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.5,
-                            color: value != null ? accentColor : colorScheme.onSurfaceVariant.withOpacity(0.5),
-                          ),
+                      Text(
+                        value != null ? '$inchStr in' : 'Not set',
+                        style: GoogleFonts.poppins(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: value != null ? accentColor : colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/providers/order_providers.dart';
 import '../../../core/providers/payment_providers.dart';
@@ -150,15 +151,27 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
         elevation: 0,
-        title: const Text('New Order'),
+        backgroundColor: colorScheme.surface,
+        surfaceTintColor: colorScheme.surfaceTint,
+        title: Text(
+          'New Order',
+          style: GoogleFonts.poppins(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: colorScheme.onSurface,
+          ),
+        ),
         actions: [
           if (_isLoading)
-            const Padding(
-              padding: EdgeInsets.all(16.0),
+            Padding(
+              padding: const EdgeInsets.all(16),
               child: SizedBox(
                 width: 20,
                 height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: colorScheme.primary,
+                ),
               ),
             ),
         ],
@@ -182,7 +195,7 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
             // Form Fields
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -231,13 +244,13 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
                 color: colorScheme.surface,
                 border: Border(
                   top: BorderSide(
-                    color: colorScheme.outlineVariant.withOpacity(0.5),
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.5),
                     width: 1,
                   ),
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: colorScheme.shadow.withOpacity(0.05),
+                    color: colorScheme.shadow.withValues(alpha: 0.05),
                     blurRadius: 10,
                     offset: const Offset(0, -2),
                   ),
@@ -250,7 +263,7 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 18),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     elevation: 0,
                   ),
@@ -260,9 +273,7 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
                           width: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              colorScheme.onPrimary,
-                            ),
+                            color: colorScheme.onPrimary,
                           ),
                         )
                       : Row(
@@ -270,9 +281,9 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
                           children: [
                             const Icon(Icons.add_shopping_cart_rounded, size: 22),
                             const SizedBox(width: 12),
-                            const Text(
+                            Text(
                               'Create Order',
-                              style: TextStyle(
+                              style: GoogleFonts.poppins(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -289,18 +300,17 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
   }
 
   Widget _buildCustomerInfoCard(BuildContext context, customer) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-      padding: const EdgeInsets.all(20),
+      margin: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: colorScheme.primaryContainer.withOpacity(0.3),
-        borderRadius: BorderRadius.circular(20),
+        color: colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: colorScheme.primaryContainer,
-          width: 1.5,
+          color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+          width: 1,
         ),
       ),
       child: Row(
@@ -309,7 +319,7 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
               Icons.person_rounded,
@@ -324,15 +334,18 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
               children: [
                 Text(
                   'Order for',
-                  style: theme.textTheme.labelMedium?.copyWith(
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
                     color: colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   customer.name,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
+                  style: GoogleFonts.poppins(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
                     color: colorScheme.onSurface,
                   ),
                 ),
@@ -340,14 +353,15 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
                 Row(
                   children: [
                     Icon(
-                      Icons.phone_rounded,
+                      Icons.phone_outlined,
                       size: 14,
                       color: colorScheme.onSurfaceVariant,
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 6),
                     Text(
                       customer.phone,
-                      style: theme.textTheme.bodyMedium?.copyWith(
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
                         color: colorScheme.onSurfaceVariant,
                       ),
                     ),
@@ -369,8 +383,7 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
     required IconData icon,
     required bool isRequired,
   }) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -379,18 +392,19 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
           children: [
             Text(
               label,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: colorScheme.onSurfaceVariant,
+              style: GoogleFonts.poppins(
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
             if (isRequired) ...[
               const SizedBox(width: 4),
               Text(
                 '*',
-                style: TextStyle(
+                style: GoogleFonts.poppins(
                   color: colorScheme.error,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -398,34 +412,24 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
         ),
         const SizedBox(height: 8),
         Material(
-          color: Colors.transparent,
+          color: colorScheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(12),
           child: InkWell(
             onTap: _isLoading ? null : onTap,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
             child: Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: colorScheme.outlineVariant,
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+                  width: 1,
                 ),
               ),
               child: Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      icon,
-                      color: colorScheme.onPrimaryContainer,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
+                  Icon(icon, color: colorScheme.primary, size: 22),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -436,19 +440,20 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
                               : isRequired
                                   ? 'Select date'
                                   : 'Select date (optional)',
-                          style: theme.textTheme.bodyLarge?.copyWith(
+                          style: GoogleFonts.poppins(
+                            fontSize: 15,
+                            fontWeight: date != null ? FontWeight.w600 : FontWeight.w500,
                             color: date != null
                                 ? colorScheme.onSurface
                                 : colorScheme.onSurfaceVariant,
-                            fontWeight:
-                                date != null ? FontWeight.w500 : FontWeight.normal,
                           ),
                         ),
                         if (date != null) ...[
                           const SizedBox(height: 2),
                           Text(
                             _formatDate(date),
-                            style: theme.textTheme.bodySmall?.copyWith(
+                            style: GoogleFonts.poppins(
+                              fontSize: 12,
                               color: colorScheme.onSurfaceVariant,
                             ),
                           ),
@@ -458,7 +463,8 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
                   ),
                   Icon(
                     Icons.chevron_right_rounded,
-                    color: colorScheme.onSurfaceVariant,
+                    color: colorScheme.outline,
+                    size: 22,
                   ),
                 ],
               ),
@@ -470,8 +476,7 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
   }
 
   Widget _buildAmountField(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -480,17 +485,18 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
           children: [
             Text(
               'Order Amount',
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: colorScheme.onSurfaceVariant,
+              style: GoogleFonts.poppins(
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(width: 4),
             Text(
               '*',
-              style: TextStyle(
+              style: GoogleFonts.poppins(
                 color: colorScheme.error,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],
@@ -512,60 +518,40 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
             }
             return null;
           },
-          style: theme.textTheme.bodyLarge,
+          style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w500),
           decoration: InputDecoration(
             hintText: 'Enter order amount',
-            prefixIcon: Container(
-              margin: const EdgeInsets.all(12),
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                Icons.currency_rupee_rounded,
-                color: colorScheme.onPrimaryContainer,
-                size: 20,
-              ),
+            hintStyle: GoogleFonts.poppins(color: colorScheme.onSurfaceVariant),
+            prefixIcon: Icon(
+              Icons.currency_rupee_rounded,
+              color: colorScheme.primary,
+              size: 22,
             ),
             filled: true,
-            fillColor: colorScheme.surfaceContainerHighest,
+            fillColor: colorScheme.surfaceContainerLow,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                color: colorScheme.outlineVariant,
-              ),
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none,
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(
-                color: colorScheme.outlineVariant,
+                color: colorScheme.outlineVariant.withValues(alpha: 0.6),
               ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                color: colorScheme.primary,
-                width: 2,
-              ),
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: colorScheme.primary, width: 2),
             ),
             errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                color: colorScheme.error,
-              ),
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: colorScheme.error),
             ),
             focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                color: colorScheme.error,
-                width: 2,
-              ),
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: colorScheme.error, width: 2),
             ),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 20,
-              vertical: 16,
-            ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           ),
         ),
       ],
@@ -573,8 +559,7 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
   }
 
   Widget _buildPaymentModeField(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -583,82 +568,80 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
           children: [
             Text(
               'Payment Mode',
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: colorScheme.onSurfaceVariant,
+              style: GoogleFonts.poppins(
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(width: 4),
             Text(
               '*',
-              style: TextStyle(
+              style: GoogleFonts.poppins(
                 color: colorScheme.error,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],
         ),
         const SizedBox(height: 8),
-        Container(
-          decoration: BoxDecoration(
-            color: colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: colorScheme.outlineVariant,
+        DropdownButtonFormField<PaymentMode>(
+          value: _paymentMode,
+          decoration: InputDecoration(
+            prefixIcon: Icon(
+              Icons.payments_rounded,
+              color: colorScheme.primary,
+              size: 22,
             ),
+            filled: true,
+            fillColor: colorScheme.surfaceContainerLow,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(
+                color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+              ),
+            ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           ),
-          child: DropdownButtonFormField<PaymentMode>(
-            value: _paymentMode,
-            decoration: InputDecoration(
-              prefixIcon: Container(
-                margin: const EdgeInsets.all(12),
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  Icons.payment_rounded,
-                  color: colorScheme.onPrimaryContainer,
-                  size: 20,
-                ),
-              ),
-              filled: true,
-              fillColor: Colors.transparent,
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 16,
-              ),
-            ),
-            items: PaymentMode.values.map((mode) {
-              return DropdownMenuItem(
-                value: mode,
-                child: Row(
-                  children: [
-                    Icon(
-                      mode == PaymentMode.cash
-                          ? Icons.money_rounded
-                          : Icons.account_balance_wallet_rounded,
-                      size: 20,
-                      color: colorScheme.onSurfaceVariant,
+          dropdownColor: colorScheme.surfaceContainerLow,
+          items: PaymentMode.values.map((mode) {
+            return DropdownMenuItem(
+              value: mode,
+              child: Row(
+                children: [
+                  Icon(
+                    mode == PaymentMode.cash
+                        ? Icons.payments_rounded
+                        : Icons.account_balance_wallet_rounded,
+                    size: 20,
+                    color: colorScheme.primary,
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    mode.value,
+                    style: GoogleFonts.poppins(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      color: colorScheme.onSurface,
                     ),
-                    const SizedBox(width: 12),
-                    Text(mode.value),
-                  ],
-                ),
-              );
-            }).toList(),
-            onChanged: _isLoading
-                ? null
-                : (value) {
-                    if (value != null) {
-                      setState(() => _paymentMode = value);
-                    }
-                  },
-            style: theme.textTheme.bodyLarge,
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
+          onChanged: _isLoading
+              ? null
+              : (value) {
+                  if (value != null) setState(() => _paymentMode = value);
+                },
+          style: GoogleFonts.poppins(
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: colorScheme.onSurface,
           ),
         ),
       ],
@@ -666,57 +649,54 @@ class _AddOrderScreenState extends ConsumerState<AddOrderScreen> {
   }
 
   Widget _buildRemarksField(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Remarks',
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: colorScheme.onSurfaceVariant,
+          style: GoogleFonts.poppins(
+            fontSize: 14,
             fontWeight: FontWeight.w600,
+            color: colorScheme.onSurfaceVariant,
           ),
         ),
         const SizedBox(height: 8),
         TextFormField(
           controller: _remarksController,
           maxLines: 3,
-          style: theme.textTheme.bodyLarge,
+          style: GoogleFonts.poppins(fontSize: 15),
           decoration: InputDecoration(
             hintText: 'Add any additional notes (optional)',
+            hintStyle: GoogleFonts.poppins(color: colorScheme.onSurfaceVariant),
             prefixIcon: Padding(
-              padding: const EdgeInsets.only(bottom: 60),
+              padding: const EdgeInsets.only(bottom: 48),
               child: Icon(
-                Icons.note_outlined,
+                Icons.note_rounded,
                 color: colorScheme.primary,
+                size: 22,
               ),
             ),
             filled: true,
-            fillColor: colorScheme.surfaceContainerHighest,
+            fillColor: colorScheme.surfaceContainerLow,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                color: colorScheme.outlineVariant,
-              ),
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none,
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(
-                color: colorScheme.outlineVariant,
+                color: colorScheme.outlineVariant.withValues(alpha: 0.6),
               ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                color: colorScheme.primary,
-                width: 2,
-              ),
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: colorScheme.primary, width: 2),
             ),
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: 20,
-              vertical: 16,
+              horizontal: 16,
+              vertical: 14,
             ),
           ),
         ),

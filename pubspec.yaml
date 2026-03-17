@@ -2,7 +2,7 @@ name: stitchup
 description: "Production-ready Tailoring Management App with Flutter and Supabase"
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: ^3.9.2
@@ -13,9 +13,12 @@ dependencies:
 
   # UI & Icons
   cupertino_icons: ^1.0.8
+  google_fonts: ^6.2.1
   flutter_slidable: ^3.1.1
   intl: ^0.20.2
   fl_chart: ^0.69.0
+  pdf: ^3.11.0
+  printing: ^5.13.1
   
   # State Management
   flutter_riverpod: ^2.6.1

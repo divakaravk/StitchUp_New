@@ -6,6 +6,7 @@ import '../../../core/providers/supabase_provider.dart';
 import '../../../core/providers/order_providers.dart';
 import '../../../core/providers/customer_providers.dart';
 import '../../../domain/models/order.dart';
+import '../customers/customer_detail_screen.dart';
 import 'advanced_reports_screen.dart';
 
 // Helper function to safely convert to double
@@ -1259,143 +1260,176 @@ class _InProgressOrderCard extends StatelessWidget {
     final customerPhone = customer?.phone ?? '';
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: 6),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Colors.blue.withOpacity(0.03),
-            Colors.purple.withOpacity(0.02),
+            Colors.blue.withOpacity(0.02),
+            Colors.purple.withOpacity(0.015),
           ],
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 6,
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 4,
             offset: const Offset(0, 1),
           ),
         ],
       ),
-      child: Stack(
-        children: [
-          // White container
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: Colors.blue.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.person,
-                    color: Colors.blue[700],
-                    size: 24,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: () {
+            if (customer?.id != null) {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (context) => CustomerDetailScreen(
+                    customerId: customer.id,
                   ),
                 ),
-                const SizedBox(width: 12),
+              );
+            }
+          },
+          child: Stack(
+            children: [
+              // White container
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Colors.blue.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        Icons.person,
+                        color: Colors.blue[700],
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         customerName,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
                           color: Colors.grey[800],
                         ),
                       ),
-                      if (customerPhone.isNotEmpty) ...[
-                        const SizedBox(height: 4),
+                      if (customerPhone.isNotEmpty || order.orderDate != null) ...[
+                        const SizedBox(height: 2),
                         Row(
                           children: [
-                            Icon(
-                              Icons.phone_rounded,
-                              size: 12,
-                              color: Colors.grey[600],
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              customerPhone,
-                              style: theme.textTheme.bodySmall?.copyWith(
+                            if (customerPhone.isNotEmpty) ...[
+                              Icon(
+                                Icons.phone_rounded,
+                                size: 11,
                                 color: Colors.grey[600],
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
-                      if (order.orderDate != null) ...[
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.calendar_today_rounded,
-                              size: 12,
-                              color: Colors.grey[600],
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              'Order: ${_formatDate(order.orderDate!)}',
-                              style: theme.textTheme.bodySmall?.copyWith(
+                              const SizedBox(width: 3),
+                              Flexible(
+                                child: Text(
+                                  customerPhone,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: Colors.grey[600],
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            if (customerPhone.isNotEmpty && order.orderDate != null)
+                              const SizedBox(width: 8),
+                            if (order.orderDate != null) ...[
+                              Icon(
+                                Icons.calendar_today_rounded,
+                                size: 11,
                                 color: Colors.grey[600],
                               ),
-                            ),
+                              const SizedBox(width: 3),
+                              Text(
+                                _formatDate(order.orderDate!),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: Colors.grey[600],
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ],
                     ],
                   ),
                 ),
+                const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Colors.blue.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(16),
+                    color: Colors.blue.withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(
                     'In Progress',
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: Colors.blue[700],
                       fontWeight: FontWeight.w600,
+                      fontSize: 11,
                     ),
                   ),
                 ),
-              ],
-            ),
-          ),
-          // Gradient left border
-          Positioned(
-            left: 0,
-            top: 0,
-            bottom: 0,
-            child: Container(
-              width: 4,
-              decoration: BoxDecoration(
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(12),
-                  bottomLeft: Radius.circular(12),
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: Colors.grey[500],
                 ),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.blue[400]!,
-                    Colors.purple[400]!,
                   ],
                 ),
               ),
-            ),
+              // Gradient left border
+              Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                child: Container(
+                  width: 3,
+                  decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(10),
+                      bottomLeft: Radius.circular(10),
+                    ),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.blue[400]!,
+                        Colors.purple[400]!,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/providers/supabase_provider.dart';
 import '../../../core/providers/measurement_providers.dart';
@@ -432,7 +433,7 @@ class _AddMeasurementScreenState extends ConsumerState<AddMeasurementScreen> {
             content: Text(widget.measurementId != null 
                 ? 'Measurement updated successfully' 
                 : 'Measurement saved successfully'),
-            backgroundColor: Colors.green,
+            backgroundColor: Theme.of(context).colorScheme.primaryContainer,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -450,7 +451,7 @@ class _AddMeasurementScreenState extends ConsumerState<AddMeasurementScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(message),
-            backgroundColor: Colors.red,
+            backgroundColor: Theme.of(context).colorScheme.errorContainer,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -715,20 +716,27 @@ class _AddMeasurementScreenState extends ConsumerState<AddMeasurementScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isLoadingData) {
+      final cs = Theme.of(context).colorScheme;
       return Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+        backgroundColor: cs.surface,
         appBar: AppBar(
           elevation: 0,
-          title: const Text(
+          backgroundColor: cs.surface,
+          surfaceTintColor: cs.surfaceTint,
+          title: Text(
             'Loading...',
-            style: TextStyle(
+            style: GoogleFonts.poppins(
               fontWeight: FontWeight.w600,
-              letterSpacing: 0.5,
+              fontSize: 18,
+              color: cs.onSurface,
             ),
           ),
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(
-              bottom: Radius.circular(30),
+          shape: RoundedRectangleBorder(
+            borderRadius: const BorderRadius.vertical(
+              bottom: Radius.circular(20),
+            ),
+            side: BorderSide(
+              color: cs.outlineVariant.withValues(alpha: 0.5),
             ),
           ),
         ),
@@ -739,19 +747,25 @@ class _AddMeasurementScreenState extends ConsumerState<AddMeasurementScreen> {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      backgroundColor: colorScheme.surfaceContainerHighest,
+      backgroundColor: colorScheme.surface,
       appBar: AppBar(
         elevation: 0,
+        backgroundColor: colorScheme.surface,
+        surfaceTintColor: colorScheme.surfaceTint,
         title: Text(
           widget.measurementId != null ? 'Edit Measurement' : 'Add Measurement',
-          style: TextStyle(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w600,
-            letterSpacing: 0.5,
+            fontSize: 18,
+            color: colorScheme.onSurface,
           ),
         ),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            bottom: Radius.circular(30),
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.vertical(
+            bottom: Radius.circular(20),
+          ),
+          side: BorderSide(
+            color: colorScheme.outlineVariant.withValues(alpha: 0.5),
           ),
         ),
       ),
@@ -763,26 +777,11 @@ class _AddMeasurementScreenState extends ConsumerState<AddMeasurementScreen> {
             Container(
               margin: const EdgeInsets.fromLTRB(12, 12, 12, 10),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    colorScheme.primaryContainer.withOpacity(0.3),
-                    colorScheme.surface,
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(16),
+                color: colorScheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: colorScheme.primary.withOpacity(0.2),
-                  width: 1.5,
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.5),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: colorScheme.primary.withOpacity(0.08),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
               ),
               child: Padding(
                 padding: const EdgeInsets.all(14),
@@ -794,33 +793,22 @@ class _AddMeasurementScreenState extends ConsumerState<AddMeasurementScreen> {
                         Container(
                           padding: const EdgeInsets.all(7),
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                colorScheme.primary,
-                                colorScheme.primary.withOpacity(0.8),
-                              ],
-                            ),
+                            color: colorScheme.primaryContainer,
                             borderRadius: BorderRadius.circular(10),
-                            boxShadow: [
-                              BoxShadow(
-                                color: colorScheme.primary.withOpacity(0.25),
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
                           ),
                           child: Icon(
                             Icons.category_rounded,
-                            color: Colors.white,
+                            color: colorScheme.onPrimaryContainer,
                             size: 17,
                           ),
                         ),
                         const SizedBox(width: 10),
                         Text(
                           'Select Measurement Type',
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.3,
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                       ],
@@ -866,93 +854,55 @@ class _AddMeasurementScreenState extends ConsumerState<AddMeasurementScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    colorScheme.surface.withOpacity(0.95),
-                    colorScheme.surface,
-                  ],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: colorScheme.shadow.withOpacity(0.08),
-                    blurRadius: 10,
-                    offset: const Offset(0, -3),
+                color: colorScheme.surface,
+                border: Border(
+                  top: BorderSide(
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.5),
                   ),
-                ],
+                ),
               ),
               child: SafeArea(
                 top: false,
                 child: SizedBox(
                   width: double.infinity,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: _isLoading
-                            ? [
-                                colorScheme.primary.withOpacity(0.6),
-                                colorScheme.primary.withOpacity(0.6),
-                              ]
-                            : [
-                                colorScheme.primary,
-                                colorScheme.primary.withOpacity(0.8),
-                              ],
+                  child: FilledButton(
+                    onPressed: _isLoading ? null : _save,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: colorScheme.primary,
+                      foregroundColor: colorScheme.onPrimary,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: _isLoading
-                          ? []
-                          : [
-                              BoxShadow(
-                                color: colorScheme.primary.withOpacity(0.35),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
+                    ),
+                    child: _isLoading
+                        ? SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: colorScheme.onPrimary,
+                            ),
+                          )
+                        : Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.save_rounded,
+                                size: 20,
+                                color: colorScheme.onPrimary,
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                'Save Measurement',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: colorScheme.onPrimary,
+                                ),
                               ),
                             ],
-                    ),
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: _isLoading ? null : _save,
-                        borderRadius: BorderRadius.circular(14),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          child: _isLoading
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.5,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      Colors.white,
-                                    ),
-                                  ),
-                                )
-                              : Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const Icon(
-                                      Icons.save_rounded,
-                                      size: 20,
-                                      color: Colors.white,
-                                    ),
-                                    const SizedBox(width: 10),
-                                    const Text(
-                                      'Save Measurement',
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.bold,
-                                        letterSpacing: 0.5,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                        ),
-                      ),
-                    ),
+                          ),
                   ),
                 ),
               ),
@@ -992,17 +942,17 @@ class _MeasurementTypeChip extends StatelessWidget {
         break;
       case MeasurementType.chudi:
         icon = Icons.checkroom_rounded;
-        color = Colors.blue;
+        color = colorScheme.primary;
         label = 'Chudi';
         break;
       case MeasurementType.blouse:
         icon = Icons.woman_rounded;
-        color = Colors.pink;
+        color = colorScheme.tertiary;
         label = 'Blouse';
         break;
       case MeasurementType.maxi:
         icon = Icons.airline_seat_flat_rounded;
-        color = Colors.purple;
+        color = colorScheme.secondary;
         label = 'Maxi';
         break;
     }
@@ -1016,35 +966,14 @@ class _MeasurementTypeChip extends StatelessWidget {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            gradient: isSelected
-                ? LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      color.withOpacity(0.2),
-                      color.withOpacity(0.1),
-                    ],
-                  )
-                : LinearGradient(
-                    colors: [
-                      colorScheme.surface,
-                      colorScheme.surface,
-                    ],
-                  ),
+            color: isSelected
+                ? color.withValues(alpha: 0.15)
+                : colorScheme.surfaceContainerLow,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isSelected ? color : colorScheme.outlineVariant,
-              width: isSelected ? 2 : 1,
+              width: isSelected ? 1.5 : 1,
             ),
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: color.withOpacity(0.22),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : [],
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -1052,26 +981,25 @@ class _MeasurementTypeChip extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(5),
                 decoration: BoxDecoration(
-                  gradient: isSelected
-                      ? LinearGradient(
-                          colors: [color, color.withOpacity(0.8)],
-                        )
-                      : null,
-                  color: isSelected ? null : colorScheme.surfaceContainerHighest,
+                  color: isSelected
+                      ? color
+                      : colorScheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(7),
                 ),
                 child: Icon(
                   icon,
                   size: 16,
-                  color: isSelected ? Colors.white : colorScheme.onSurfaceVariant,
+                  color: isSelected
+                      ? colorScheme.onPrimary
+                      : colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(width: 8),
               Text(
                 label,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  letterSpacing: 0.2,
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                   color: isSelected ? color : colorScheme.onSurface,
                 ),
               ),

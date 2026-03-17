@@ -119,12 +119,36 @@ class SupabaseService {
         operationName: 'Get Customers',
       );
     }
-    
+
     // Fallback without network service
     final response = await _client
         .from('customers')
         .select()
         .order('created_at', ascending: false);
+    return (response as List).map((e) => Customer.fromJson(e)).toList();
+  }
+
+  /// Fetches a page of customers for lazy loading. [offset] is 0-based, [limit] is page size.
+  Future<List<Customer>> getCustomersPage(int offset, int limit) async {
+    if (_networkService != null) {
+      return await _networkService!.executeWithRetry(
+        call: () async {
+          final response = await _client
+              .from('customers')
+              .select()
+              .order('created_at', ascending: false)
+              .range(offset, offset + limit - 1);
+          return (response as List).map((e) => Customer.fromJson(e)).toList();
+        },
+        operationName: 'Get Customers Page',
+      );
+    }
+
+    final response = await _client
+        .from('customers')
+        .select()
+        .order('created_at', ascending: false)
+        .range(offset, offset + limit - 1);
     return (response as List).map((e) => Customer.fromJson(e)).toList();
   }
 
@@ -619,7 +643,10 @@ class SupabaseService {
     return (response as List).cast<Map<String, dynamic>>();
   }
 
-  Future<List<Map<String, dynamic>>> getDatePaymentReport() async {
+  Future<List<Map<String, dynamic>>> getDatePaymentReport({
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) return [];
 
@@ -628,10 +655,22 @@ class SupabaseService {
         .select()
         .eq('user_id', userId)
         .order('payment_date', ascending: false);
-    return (response as List).cast<Map<String, dynamic>>();
+    var list = (response as List).cast<Map<String, dynamic>>();
+    if (startDate != null || endDate != null) {
+      list = _filterListByDate(
+        list,
+        'payment_date',
+        startDate: startDate,
+        endDate: endDate,
+      );
+    }
+    return list;
   }
 
-  Future<List<Map<String, dynamic>>> getCustomerDeliverySummary() async {
+  Future<List<Map<String, dynamic>>> getCustomerDeliverySummary({
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) return [];
 
@@ -640,7 +679,46 @@ class SupabaseService {
         .select()
         .eq('user_id', userId)
         .order('delivery_date', ascending: false);
-    return (response as List).cast<Map<String, dynamic>>();
+    var list = (response as List).cast<Map<String, dynamic>>();
+    if (startDate != null || endDate != null) {
+      list = _filterListByDate(
+        list,
+        'delivery_date',
+        startDate: startDate,
+        endDate: endDate,
+      );
+    }
+    return list;
+  }
+
+  static List<Map<String, dynamic>> _filterListByDate(
+    List<Map<String, dynamic>> list,
+    String dateKey, {
+    DateTime? startDate,
+    DateTime? endDate,
+  }) {
+    return list.where((e) {
+      final value = e[dateKey];
+      if (value == null) return false;
+      DateTime date;
+      if (value is String) {
+        date = DateTime.tryParse(value) ?? DateTime(0);
+      } else if (value is DateTime) {
+        date = value;
+      } else {
+        return false;
+      }
+      final dayStart = DateTime(date.year, date.month, date.day);
+      if (startDate != null) {
+        final rangeStart = DateTime(startDate.year, startDate.month, startDate.day);
+        if (dayStart.isBefore(rangeStart)) return false;
+      }
+      if (endDate != null) {
+        final rangeEnd = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59);
+        if (dayStart.isAfter(rangeEnd)) return false;
+      }
+      return true;
+    }).toList();
   }
 }
 
